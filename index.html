@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🐒 Aleuci Vem Aí! 🐒</title>
+  <style>
+    /* ── Reset & Base ─────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --yellow:   #FFD600;
+      --orange:   #FF6D00;
+      --brown:    #6D4C41;
+      --cream:    #FFF8E1;
+      --green:    #00C853;
+      --purple:   #7B1FA2;
+      --bg-grad:  linear-gradient(135deg, #1a0a00 0%, #3e1f00 40%, #1a0a00 100%);
+      --card-grad:linear-gradient(145deg, rgba(255,214,0,.12), rgba(255,109,0,.08));
+      --glow:     0 0 30px rgba(255,214,0,.45), 0 0 60px rgba(255,109,0,.25);
+      --radius:   1.5rem;
+      --transition: .35s cubic-bezier(.4,0,.2,1);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg-grad);
+      min-height: 100dvh;
+      color: #fff;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* ── Floating banana background ──────────────────────── */
+    .bananas-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .banana {
+      position: absolute;
+      font-size: clamp(1rem, 3vw, 2rem);
+      opacity: .12;
+      animation: floatBanana linear infinite;
+      user-select: none;
+    }
+
+    @keyframes floatBanana {
+      0%   { transform: translateY(110vh) rotate(0deg);   opacity: 0; }
+      10%  { opacity: .12; }
+      90%  { opacity: .12; }
+      100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+    }
+
+    /* ── Page wrapper ─────────────────────────────────────── */
+    .page {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: clamp(1.5rem, 5vw, 4rem) clamp(1rem, 4vw, 2rem);
+      gap: clamp(2rem, 5vw, 3.5rem);
+    }
+
+    /* ── Hero Header ─────────────────────────────────────── */
+    .hero {
+      text-align: center;
+      animation: fadeInDown .9s ease both;
+    }
+
+    .hero-monkeys {
+      font-size: clamp(2.5rem, 10vw, 6rem);
+      letter-spacing: .15em;
+      line-height: 1;
+      animation: monkeyBounce 2s ease infinite;
+      display: block;
+      margin-bottom: .5rem;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.6rem, 5vw, 3.2rem);
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+      line-height: 1.15;
+      background: linear-gradient(90deg, var(--yellow), var(--orange), var(--yellow));
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: shimmer 3s linear infinite;
+      text-shadow: none;
+    }
+
+    .hero p {
+      margin-top: .75rem;
+      font-size: clamp(.95rem, 2.5vw, 1.3rem);
+      color: #ffe082;
+      font-weight: 500;
+    }
+
+    /* ── Progress bar ─────────────────────────────────────── */
+    .progress-section {
+      width: 100%;
+      max-width: 680px;
+      animation: fadeInUp .9s .2s ease both;
+    }
+
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: .85rem;
+      color: #ffe082;
+      margin-bottom: .5rem;
+      font-weight: 600;
+    }
+
+    .progress-track {
+      height: 14px;
+      background: rgba(255,255,255,.1);
+      border-radius: 999px;
+      overflow: hidden;
+      box-shadow: inset 0 2px 6px rgba(0,0,0,.4);
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--yellow), var(--orange));
+      box-shadow: 0 0 12px rgba(255,109,0,.7);
+      transition: width 1s ease;
+      position: relative;
+    }
+
+    .progress-fill::after {
+      content: '';
+      position: absolute;
+      top: 0; right: 0;
+      width: 24px; height: 100%;
+      background: rgba(255,255,255,.35);
+      border-radius: 999px;
+      animation: pulse 1.2s ease infinite;
+    }
+
+    /* ── Countdown cards ─────────────────────────────────── */
+    .countdown-wrapper {
+      width: 100%;
+      max-width: 860px;
+      animation: fadeInUp .9s .35s ease both;
+    }
+
+    .countdown-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: clamp(.75rem, 2.5vw, 1.5rem);
+    }
+
+    .time-card {
+      background: var(--card-grad);
+      border: 1px solid rgba(255,214,0,.18);
+      border-radius: var(--radius);
+      padding: clamp(1rem, 3vw, 2rem) .5rem;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 8px 32px rgba(0,0,0,.45), var(--glow);
+      transition: transform var(--transition), box-shadow var(--transition);
+      cursor: default;
+    }
+
+    .time-card:hover {
+      transform: translateY(-6px) scale(1.03);
+      box-shadow: 0 16px 48px rgba(0,0,0,.55), var(--glow);
+    }
+
+    .time-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at top, rgba(255,214,0,.08), transparent 70%);
+      pointer-events: none;
+    }
+
+    .time-card .emoji {
+      font-size: clamp(1.4rem, 4vw, 2.2rem);
+      display: block;
+      margin-bottom: .4rem;
+      animation: spin 6s linear infinite;
+    }
+
+    .time-card:nth-child(2) .emoji { animation-duration: 8s; }
+    .time-card:nth-child(3) .emoji { animation-duration: 5s; animation-direction: reverse; }
+    .time-card:nth-child(4) .emoji { animation-duration: 3s; }
+
+    .time-value {
+      font-size: clamp(2rem, 7vw, 4.5rem);
+      font-weight: 900;
+      line-height: 1;
+      display: block;
+      background: linear-gradient(180deg, #fff 0%, var(--yellow) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -.02em;
+      transition: transform .15s ease;
+    }
+
+    .time-card.tick .time-value {
+      transform: scale(1.08);
+    }
+
+    .time-label {
+      display: block;
+      margin-top: .4rem;
+      font-size: clamp(.65rem, 1.8vw, .9rem);
+      text-transform: uppercase;
+      letter-spacing: .12em;
+      color: #ffe082;
+      font-weight: 700;
+    }
+
+    /* ── Meme panel ──────────────────────────────────────── */
+    .meme-panel {
+      width: 100%;
+      max-width: 680px;
+      background: var(--card-grad);
+      border: 1px solid rgba(255,214,0,.18);
+      border-radius: var(--radius);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 8px 32px rgba(0,0,0,.45);
+      padding: clamp(1.25rem, 4vw, 2rem);
+      text-align: center;
+      animation: fadeInUp .9s .5s ease both;
+    }
+
+    .meme-panel h2 {
+      font-size: clamp(1rem, 3vw, 1.5rem);
+      color: var(--yellow);
+      margin-bottom: 1rem;
+      font-weight: 800;
+    }
+
+    .meme-faces {
+      display: flex;
+      justify-content: center;
+      gap: clamp(.5rem, 2vw, 1.5rem);
+      flex-wrap: wrap;
+    }
+
+    .meme-face {
+      font-size: clamp(2.5rem, 7vw, 4.5rem);
+      cursor: pointer;
+      transition: transform var(--transition), filter var(--transition);
+      animation: wobble 4s ease infinite;
+      display: inline-block;
+      user-select: none;
+    }
+    .meme-face:nth-child(1) { animation-delay: 0s; }
+    .meme-face:nth-child(2) { animation-delay: .6s; }
+    .meme-face:nth-child(3) { animation-delay: 1.2s; }
+    .meme-face:nth-child(4) { animation-delay: 1.8s; }
+    .meme-face:nth-child(5) { animation-delay: 2.4s; }
+
+    .meme-face:hover {
+      transform: scale(1.35) rotate(-8deg);
+      filter: drop-shadow(0 0 14px var(--yellow));
+    }
+
+    .meme-quote {
+      margin-top: 1rem;
+      font-size: clamp(.85rem, 2.2vw, 1.05rem);
+      color: #ffe082;
+      font-style: italic;
+      min-height: 1.6em;
+      transition: opacity .4s ease;
+    }
+
+    /* ── Celebration overlay ─────────────────────────────── */
+    #celebration {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: radial-gradient(ellipse at center, #1a0a00 0%, #000 100%);
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2rem;
+      animation: fadeIn .8s ease;
+    }
+
+    #celebration.active { display: flex; }
+
+    .celebrate-monkeys {
+      font-size: clamp(3rem, 12vw, 7rem);
+      animation: partyBounce .6s ease infinite alternate;
+      display: block;
+      margin-bottom: 1rem;
+    }
+
+    #celebration h1 {
+      font-size: clamp(1.8rem, 6vw, 4rem);
+      font-weight: 900;
+      line-height: 1.2;
+      background: linear-gradient(90deg, #FFD600, #FF6D00, #FF1744, #FFD600);
+      background-size: 300% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: shimmer 1.5s linear infinite;
+      margin-bottom: 1rem;
+    }
+
+    #celebration p {
+      font-size: clamp(1rem, 3vw, 1.5rem);
+      color: #ffe082;
+      max-width: 500px;
+      line-height: 1.6;
+    }
+
+    .confetti-container {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 99;
+      overflow: hidden;
+    }
+
+    .confetti-piece {
+      position: absolute;
+      top: -20px;
+      width: 10px;
+      height: 14px;
+      border-radius: 2px;
+      animation: confettiFall linear infinite;
+    }
+
+    /* ── Footer ──────────────────────────────────────────── */
+    footer {
+      text-align: center;
+      color: rgba(255,214,0,.4);
+      font-size: .8rem;
+      padding-bottom: 1rem;
+      animation: fadeIn 1s 1s ease both;
+    }
+
+    /* ── Keyframes ───────────────────────────────────────── */
+    @keyframes fadeIn      { from { opacity:0 } to { opacity:1 } }
+    @keyframes fadeInDown  { from { opacity:0; transform:translateY(-40px) } to { opacity:1; transform:none } }
+    @keyframes fadeInUp    { from { opacity:0; transform:translateY(40px)  } to { opacity:1; transform:none } }
+    @keyframes shimmer     { to { background-position: 200% center } }
+    @keyframes spin        { to { transform: rotate(360deg) } }
+    @keyframes pulse       { 0%,100% { opacity:.35 } 50% { opacity:.7 } }
+
+    @keyframes monkeyBounce {
+      0%,100% { transform: translateY(0)   rotate(0deg)  ; }
+      25%     { transform: translateY(-10px) rotate(-5deg); }
+      75%     { transform: translateY(-6px)  rotate( 5deg); }
+    }
+
+    @keyframes wobble {
+      0%,100% { transform: rotate(0deg)   scale(1);    }
+      20%     { transform: rotate(-8deg)  scale(1.05); }
+      60%     { transform: rotate( 6deg)  scale(1.03); }
+      80%     { transform: rotate(-4deg)  scale(1.02); }
+    }
+
+    @keyframes partyBounce {
+      from { transform: translateY(0)   scale(1);    rotate(0deg); }
+      to   { transform: translateY(-18px) scale(1.1); rotate(10deg); }
+    }
+
+    @keyframes confettiFall {
+      0%   { transform: translateY(-20px) rotate(0deg);   opacity:1; }
+      100% { transform: translateY(110vh) rotate(720deg); opacity:.3; }
+    }
+
+    /* ── Responsive tweaks ───────────────────────────────── */
+    @media (max-width: 520px) {
+      .countdown-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 360px) {
+      .time-card { padding: .8rem .4rem; }
+    }
+
+    /* iOS momentum scroll */
+    @supports (-webkit-overflow-scrolling: touch) {
+      body { -webkit-overflow-scrolling: touch; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Floating bananas background -->
+  <div class="bananas-bg" id="bananasBg"></div>
+
+  <!-- Confetti (shown during celebration) -->
+  <div class="confetti-container" id="confettiContainer"></div>
+
+  <!-- Celebration overlay -->
+  <div id="celebration">
+    <span class="celebrate-monkeys">🎉🐒🎉🐒🎉</span>
+    <h1>🎉 Aleuci chegou ao Brasil! 🎉</h1>
+    <p>O macaco mais esperado finalmente desembarcou!<br>
+       Bem-vindo de volta, brother! 🙌🐒🍌</p>
+  </div>
+
+  <!-- Main page -->
+  <main class="page">
+
+    <!-- Hero -->
+    <header class="hero">
+      <span class="hero-monkeys">🐒🙈🙉🙊🐒</span>
+      <h1>Aleuci Vem Aí!</h1>
+      <p>Contagem regressiva para o maior retorno do Brasil 🍌</p>
+    </header>
+
+    <!-- Progress bar -->
+    <section class="progress-section" aria-label="Progresso da espera">
+      <div class="progress-label">
+        <span>🐒 Espera iniciada</span>
+        <span id="pct">0%</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill" style="width:0%"></div>
+      </div>
+    </section>
+
+    <!-- Countdown -->
+    <section class="countdown-wrapper" aria-label="Contagem regressiva">
+      <div class="countdown-grid">
+        <div class="time-card" id="cardDays">
+          <span class="emoji">🍌</span>
+          <span class="time-value" id="days">000</span>
+          <span class="time-label">Dias</span>
+        </div>
+        <div class="time-card" id="cardHours">
+          <span class="emoji">🕐</span>
+          <span class="time-value" id="hours">00</span>
+          <span class="time-label">Horas</span>
+        </div>
+        <div class="time-card" id="cardMins">
+          <span class="emoji">⏱️</span>
+          <span class="time-value" id="minutes">00</span>
+          <span class="time-label">Minutos</span>
+        </div>
+        <div class="time-card" id="cardSecs">
+          <span class="emoji">🔥</span>
+          <span class="time-value" id="seconds">00</span>
+          <span class="time-label">Segundos</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Meme panel -->
+    <section class="meme-panel" aria-label="Painel de memes">
+      <h2>🐒 O squad aguarda ansioso! 🐒</h2>
+      <div class="meme-faces">
+        <span class="meme-face" title="Clica em mim!">🐒</span>
+        <span class="meme-face">🙈</span>
+        <span class="meme-face">🙉</span>
+        <span class="meme-face">🙊</span>
+        <span class="meme-face">🍌</span>
+      </div>
+      <p class="meme-quote" id="memeQuote">"Aguardando o Aleuci com muita banana e saudade..."</p>
+    </section>
+
+    <footer>
+      Feito com 🐒 e muito amor &bull; Aleuci chegará em setembro de 2026
+    </footer>
+
+  </main>
+
+  <script>
+    /* ─── Target date: September 1, 2026 00:00:00 local ─── */
+    const TARGET = new Date('2026-09-01T00:00:00');
+
+    /* ─── A reference start date to compute progress ──────
+       We use the current moment on first load as "start",
+       but anchored to a fixed project start for a better bar.
+       Using March 4 2026 (today per the system prompt).     */
+    const START  = new Date('2026-03-04T00:00:00');
+
+    const totalMs = TARGET - START;
+
+    /* ─── DOM refs ────────────────────────────────────────  */
+    const elDays    = document.getElementById('days');
+    const elHours   = document.getElementById('hours');
+    const elMins    = document.getElementById('minutes');
+    const elSecs    = document.getElementById('seconds');
+    const elPct     = document.getElementById('pct');
+    const elFill    = document.getElementById('progressFill');
+    const elQuote   = document.getElementById('memeQuote');
+    const celebration = document.getElementById('celebration');
+    const cards     = {
+      days:  document.getElementById('cardDays'),
+      hours: document.getElementById('cardHours'),
+      mins:  document.getElementById('cardMins'),
+      secs:  document.getElementById('cardSecs'),
+    };
+
+    /* ─── Meme quotes ─────────────────────────────────────  */
+    const quotes = [
+      '"Aguardando o Aleuci com muita banana e saudade..." 🍌',
+      '"O macaco mais esperado da história do Brasil!" 🐒',
+      '"Quando o Aleuci chegar, até o macacão chora." 🙈',
+      '"Voô transatlântico mas o coração já tá aqui." ✈️🇧🇷',
+      '"A banana tá guardada, pode vir, Aleuci!" 🍌🍌🍌',
+      '"Saudade mode: ATIVADO 🔥"',
+      '"O Brasil não é o mesmo sem o Aleuci." 😪',
+      '"Preparando o churrasco desde já. 🍖🔥"',
+      '"Cronômetro rodando, saudade aumentando." ⏱️',
+      '"Quando ele desembarcar, vai ter festa de macaco!" 🎉🐒',
+    ];
+    let quoteIdx = 0;
+
+    function cycleQuote() {
+      elQuote.style.opacity = '0';
+      setTimeout(() => {
+        quoteIdx = (quoteIdx + 1) % quotes.length;
+        elQuote.textContent = quotes[quoteIdx];
+        elQuote.style.opacity = '1';
+      }, 400);
+    }
+    setInterval(cycleQuote, 4000);
+
+    /* Click meme faces for random quote */
+    document.querySelectorAll('.meme-face').forEach(el => {
+      el.addEventListener('click', cycleQuote);
+    });
+
+    /* ─── Pad number ──────────────────────────────────────  */
+    const pad = (n, len = 2) => String(n).padStart(len, '0');
+
+    /* ─── Tick flash ──────────────────────────────────────  */
+    function flashCard(card) {
+      card.classList.add('tick');
+      setTimeout(() => card.classList.remove('tick'), 150);
+    }
+
+    let prevSec = -1;
+
+    /* ─── Main countdown ──────────────────────────────────  */
+    function tick() {
+      const now      = new Date();
+      const diff     = TARGET - now;
+
+      if (diff <= 0) {
+        elDays.textContent  = '000';
+        elHours.textContent = '00';
+        elMins.textContent  = '00';
+        elSecs.textContent  = '00';
+        showCelebration();
+        return;
+      }
+
+      const totalSecs = Math.floor(diff / 1000);
+      const s = totalSecs % 60;
+      const m = Math.floor(totalSecs / 60) % 60;
+      const h = Math.floor(totalSecs / 3600) % 24;
+      const d = Math.floor(totalSecs / 86400);
+
+      elDays.textContent  = pad(d, 3);
+      elHours.textContent = pad(h);
+      elMins.textContent  = pad(m);
+      elSecs.textContent  = pad(s);
+
+      /* Flash seconds card every second */
+      if (s !== prevSec) {
+        flashCard(cards.secs);
+        prevSec = s;
+        if (s === 0) flashCard(cards.mins);
+        if (s === 0 && m === 0) flashCard(cards.hours);
+        if (s === 0 && m === 0 && h === 0) flashCard(cards.days);
+      }
+
+      /* Progress */
+      const elapsed = Math.max(0, now - START);
+      const pct     = Math.min(100, (elapsed / totalMs) * 100);
+      const pctStr  = pct.toFixed(1) + '%';
+      elFill.style.width = pctStr;
+      elPct.textContent  = pctStr;
+    }
+
+    tick();
+    setInterval(tick, 1000);
+
+    /* ─── Celebration ─────────────────────────────────────  */
+    function showCelebration() {
+      celebration.classList.add('active');
+      spawnConfetti();
+      clearInterval(tickInterval);
+    }
+
+    /* ─── Confetti ────────────────────────────────────────  */
+    const COLORS = ['#FFD600','#FF6D00','#FF1744','#00E676','#2979FF','#D500F9','#fff'];
+
+    function spawnConfetti() {
+      const container = document.getElementById('confettiContainer');
+      for (let i = 0; i < 120; i++) {
+        const el = document.createElement('div');
+        el.className = 'confetti-piece';
+        el.style.left            = Math.random() * 100 + 'vw';
+        el.style.background      = COLORS[Math.floor(Math.random() * COLORS.length)];
+        el.style.width           = (6 + Math.random() * 10) + 'px';
+        el.style.height          = (8 + Math.random() * 14) + 'px';
+        el.style.borderRadius    = Math.random() > .5 ? '50%' : '2px';
+        el.style.animationDuration = (2.5 + Math.random() * 4) + 's';
+        el.style.animationDelay  = (Math.random() * 3) + 's';
+        container.appendChild(el);
+      }
+    }
+
+    /* ─── Floating bananas background ────────────────────   */
+    (function spawnBananas() {
+      const container = document.getElementById('bananasBg');
+      const emojis    = ['🍌','🐒','🙈','🙉','🙊','🌿','🍃'];
+      for (let i = 0; i < 28; i++) {
+        const el       = document.createElement('span');
+        el.className   = 'banana';
+        el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+        el.style.left             = Math.random() * 100 + 'vw';
+        el.style.fontSize         = (0.8 + Math.random() * 2) + 'rem';
+        el.style.animationDuration   = (10 + Math.random() * 20) + 's';
+        el.style.animationDelay      = -(Math.random() * 20) + 's';
+        container.appendChild(el);
+      }
+    })();
+
+    /* Store interval id for clearing on celebration */
+    const tickInterval = setInterval(tick, 1000);
+  </script>
+</body>
+</html>
